@@ -90,8 +90,9 @@ function sidebar(): DefaultTheme.SidebarItem[] {
       text: "博客文章",
       collapsed: false,
       items: [
-        { text: "Docker基本操作", link: "/blogs/docker" },
+        { text: "Docker安装与使用", link: "/blogs/docker" },
         { text: "frp内网穿透搭建", link: "/blogs/frp" },
+        { text: "WSL安装与使用", link: "/blogs/wsl" },
       ],
     },
     {
