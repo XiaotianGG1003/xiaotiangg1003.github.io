@@ -2,7 +2,80 @@
 title: Docker基本操作
 ---
 
-# Docker基本操作
+# Docker安装与使用
+
+## 安装
+
+在 WSL 的 Ubuntu 中安装 Docker Engine
+
+* **第 1 步：卸载可能冲突的旧包**
+  Ubuntu 官方源里可能包含旧版或不兼容的 Docker 包，需要先清理掉。
+
+```bash
+sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+```
+
+* **第 2 步：添加 Docker 官方 GPG 密钥和软件源**
+  这是确保你安装的是 Docker 官方最新版，而非 Ubuntu 仓库里版本较旧的 `docker.io` 的关键步骤。
+
+```bash
+# 更新包索引并安装必要工具
+sudo apt update
+sudo apt install ca-certificates curl
+
+# 创建密钥存放目录
+sudo install -m 0755 -d /etc/apt/keyrings
+
+# 下载并添加 Docker 官方 GPG 密钥
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# 添加 Docker 软件源
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+* **第 3 步：安装 Docker Engine**
+
+```bash
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+* **第 4 步：验证安装并配置免 sudo**
+  安装完成后，运行测试容器，并把你当前的用户加入 `docker` 组，这样以后就不用每次输入 `sudo` 了
+
+```bash
+# 验证 Docker 是否正常工作
+sudo docker run hello-world
+
+# 将当前用户加入 docker 组（执行后需要退出 WSL 终端并重新进入才生效）
+sudo usermod -aG docker $USER
+```
+
+* **可选：配置国内镜像加速**
+
+  编辑 `/etc/docker/daemon.json`（如果不存在就新建），加入以下内容：
+
+```json
+{
+  "registry-mirrors": [
+    "https://docker.1ms.run",
+    "https://docker.xuanyuan.me",
+    "https://docker.m.daocloud.io"
+  ]
+}
+```
+
+```bash
+# 然后重启 Docker 服务
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+
+用 `docker info` 检查输出中的 `Registry Mirrors` 字段，确认配置已生效。
 
 ## Docker基本命令
 
